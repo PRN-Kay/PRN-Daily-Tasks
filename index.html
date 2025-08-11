@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💧 PRN Daily Tasks</title>
+    <style>
+        :root {
+            --bg-dark: #131313;
+            --text-light: #E0E0E0;
+            --text-white: #FFFFFF;
+            --primary-accent: #42ff84;
+            --secondary-accent: #42fff2;
+            --card-bg: #1e1e1e;
+            --card-border: #2a2a2a;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --gradient-primary: linear-gradient(135deg, #42ff84, #42fff2);
+            --gradient-secondary: linear-gradient(135deg, #42fff2, #42ff84);
+            --grey-out: #404040;
+            --grey-text: #808080;
+            --success: #42ff84;
+            --warning: #ffb442;
+            --danger: #ff4242;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+        }
+
+        .title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(66, 255, 132, 0.3);
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            color: var(--text-light);
+            opacity: 0.8;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 25px;
+            color: var(--text-white);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            min-width: 140px;
+        }
+
+        .control-btn:hover {
+            background: var(--primary-accent);
+            color: var(--bg-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(66, 255, 132, 0.3);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .task-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 1.5rem 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 90px;
+            cursor: pointer;
+            user-select: none;
+            outline: none;
+            tabindex: 0;
+        }
+
+        .task-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px var(--shadow);
+        }
+
+        .task-item:focus {
+            outline: 2px solid var(--primary-accent);
+            outline-offset: 2px;
+        }
+
+        .task-item.greyed-out {
+            opacity: 0.6;
+            background: #1a1a1a;
+            border-color: var(--grey-out);
+            cursor: default;
+        }
+
+        .task-item.greyed-out:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 25px var(--shadow);
+        }
+
+        .task-item.active {
+            border-color: var(--primary-accent);
+            box-shadow: 0 4px 20px rgba(66, 255, 132, 0.2);
+            background: rgba(66, 255, 132, 0.05);
+        }
+
+        .task-item.active:hover {
+            box-shadow: 0 12px 40px rgba(66, 255, 132, 0.3);
+        }
+
+        .task-item.urgent {
+            border-color: var(--danger);
+            box-shadow: 0 4px 20px rgba(255, 66, 66, 0.2);
+            background: rgba(255, 66, 66, 0.05);
+        }
+
+        .task-item.urgent:hover {
+            box-shadow: 0 12px 40px rgba(255, 66, 66, 0.3);
+        }
+
+        .task-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            border-radius: 20px 20px 0 0;
+            transition: background 0.3s ease;
+        }
+
+        .task-item.greyed-out::before {
+            background: var(--grey-out);
+        }
+
+        .task-item.urgent::before {
+            background: linear-gradient(135deg, var(--danger), var(--warning));
+        }
+
+        .task-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .task-name {
+            font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+            font-weight: 600;
+            color: var(--text-white);
+            margin-bottom: 0.25rem;
+            transition: color 0.3s ease;
+        }
+
+        .task-item.greyed-out .task-name {
+            color: var(--grey-text);
+            text-decoration: line-through;
+        }
+
+        .task-time {
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            color: var(--secondary-accent);
+            font-weight: 500;
+            font-family: 'Courier New', monospace;
+            transition: color 0.3s ease;
+        }
+
+        .task-item.greyed-out .task-time {
+            color: var(--grey-text);
+        }
+
+        .task-countdown {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .countdown-timer {
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            font-weight: 700;
+            color: var(--primary-accent);
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 20px rgba(66, 255, 132, 0.5);
+            text-align: right;
+            transition: all 0.3s ease;
+        }
+
+        .task-item.greyed-out .countdown-timer {
+            color: var(--grey-text);
+            text-shadow: none;
+        }
+
+        .countdown-label {
+            font-size: clamp(0.7rem, 1.5vw, 0.8rem);
+            color: var(--text-light);
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: right;
+            transition: color 0.3s ease;
+        }
+
+        .task-item.greyed-out .countdown-label {
+            color: var(--grey-text);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: clamp(0.7rem, 1.5vw, 0.8rem);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.5rem;
+            align-self: flex-end;
+            transition: all 0.3s ease;
+        }
+
+        .status-upcoming {
+            background: rgba(66, 255, 132, 0.1);
+            color: var(--primary-accent);
+            border: 1px solid var(--primary-accent);
+        }
+
+        .status-active {
+            background: var(--gradient-primary);
+            color: var(--bg-dark);
+            animation: pulse 2s infinite;
+        }
+
+        .status-urgent {
+            background: linear-gradient(135deg, var(--danger), var(--warning));
+            color: var(--text-white);
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-completed {
+            background: rgba(100, 100, 100, 0.2);
+            color: var(--grey-text);
+            border: 1px solid var(--grey-out);
+        }
+
+        .click-hint {
+            font-size: clamp(0.6rem, 1.2vw, 0.7rem);
+            color: var(--primary-accent);
+            opacity: 0.8;
+            text-align: right;
+            margin-top: 0.25rem;
+            font-style: italic;
+            animation: fadeInOut 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 0.4; }
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .task-item.greyed-out .progress-bar {
+            background: rgba(100, 100, 100, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-primary);
+            transition: all 0.5s ease;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .task-item.greyed-out .progress-fill {
+            background: var(--grey-out);
+        }
+
+        .task-item.urgent .progress-fill {
+            background: linear-gradient(135deg, var(--danger), var(--warning));
+        }
+
+        .current-time {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(30, 30, 30, 0.95);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 1rem 1.5rem;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            color: var(--text-white);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        .checkmark {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            width: 32px;
+            height: 32px;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--bg-dark);
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(66, 255, 132, 0.4);
+        }
+
+        .task-item.greyed-out .checkmark {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--success);
+            color: var(--bg-dark);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            z-index: 2000;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0);
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(66, 255, 132, 0.4);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 15px;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .task-list {
+                gap: 1rem;
+            }
+
+            .task-item {
+                padding: 1.5rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                min-height: auto;
+            }
+
+            .task-countdown {
+                align-items: flex-start;
+                width: 100%;
+            }
+
+            .countdown-timer {
+                text-align: left;
+            }
+
+            .countdown-label {
+                text-align: left;
+            }
+
+            .click-hint {
+                text-align: left;
+            }
+
+            .status-badge {
+                align-self: flex-start;
+            }
+
+            .current-time {
+                position: static;
+                margin: 0 auto 2rem;
+                text-align: center;
+                width: fit-content;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .control-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .stats {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .stat-item {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .task-item {
+                padding: 1rem;
+            }
+
+            .checkmark {
+                width: 28px;
+                height: 28px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Stagger animation for list items */
+        .task-item:nth-child(1) { animation-delay: 0.1s; }
+        .task-item:nth-child(2) { animation-delay: 0.2s; }
+        .task-item:nth-child(3) { animation-delay: 0.3s; }
+        .task-item:nth-child(4) { animation-delay: 0.4s; }
+        .task-item:nth-child(5) { animation-delay: 0.5s; }
+        .task-item:nth-child(6) { animation-delay: 0.6s; }
+        .task-item:nth-child(7) { animation-delay: 0.7s; }
+        .task-item:nth-child(8) { animation-delay: 0.8s; }
+        .task-item:nth-child(9) { animation-delay: 0.9s; }
+        .task-item:nth-child(10) { animation-delay: 1.0s; }
+    </style>
+</head>
+<body>
+    <div class="current-time" id="currentTime"></div>
+    
+    <div class="container">
+        <header>
+            <h1 class="title">PRN Daily Tasks</h1>
+            <p class="subtitle">Stay on track with your daily schedule</p>
+        </header>
+
+        <div class="stats" id="stats">
+            <!-- Stats will be generated here -->
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" onclick="clearAllCompleted()">Clear Completed</button>
+            <button class="control-btn" onclick="resetAllTasks()">Reset All Tasks</button>
+        </div>
+
+        <main>
+            <div class="task-list" id="taskList">
+                <!-- Tasks will be dynamically generated here -->
+            </div>
+        </main>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Sample daily tasks - you can modify these
+        const dailyTasks = [
+            { name: "Empty Recycling Bin", time: "09:00" },       
+            { name: "Reply to Texts & Emails", time: "09:05" },
+            { name: "Phone Tenants", time: "10:00" },       
+            { name: "Lunch!", time: "13:00" },
+            { name: "Collect Deliveries", time: "14:30" },       
+            { name: "Despatch Sampling Kits", time: "15:30" },
+            { name: "Water Bottle Check", time: "16:00" },
+            { name: "Send Texts & Emails", time: "16:30" },
+            { name: "Check Stickers", time: "16:45" },
+            { name: "Hometime!", time: "16:54" },
+        ];
+
+        // Track manually completed tasks
+        let completedTasks = new Set();
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false, 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit' 
+            });
+            const dateString = now.toLocaleDateString('en-US', { 
+                weekday: 'short', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+            document.getElementById('currentTime').innerHTML = `${dateString}<br>${timeString}`;
+        }
+
+        function parseTime(timeString) {
+            const [hours, minutes] = timeString.split(':').map(Number);
+            const date = new Date();
+            date.setHours(hours, minutes, 0, 0);
+            return date;
+        }
+
+        function getTimeUntil(targetTime) {
+            const now = new Date();
+            const target = parseTime(targetTime);
+            
+            // If target time has passed today, set it for tomorrow
+            if (target <= now) {
+                target.setDate(target.getDate() + 1);
+            }
+            
+            const diff = target - now;
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            return { hours, minutes, seconds, totalMs: diff };
+        }
+
+        function getTaskStatus(taskTime) {
+            const taskKey = taskTime;
+            
+            // Check if manually completed
+            if (completedTasks.has(taskKey)) {
+                return 'completed';
+            }
+            
+            const now = new Date();
+            const target = parseTime(taskTime);
+            const diffMs = target - now;
+            
+            // Consider task urgent if it's within 30 minutes
+            const thirtyMinutes = 30 * 60 * 1000;
+            
+            if (diffMs <= 0) { // Task time has arrived or passed
+                return 'active';
+            } else if (diffMs <= thirtyMinutes) {
+                return 'urgent';
+            } else {
+                return 'upcoming';
+            }
+        }
+
+        function formatCountdown(hours, minutes, seconds) {
+            if (hours > 0) {
+                return `${hours}h ${minutes}m ${seconds}s`;
+            } else if (minutes > 0) {
+                return `${minutes}m ${seconds}s`;
+            } else {
+                return `${seconds}s`;
+            }
+        }
+
+        function getProgressPercentage(taskTime) {
+            const now = new Date();
+            const startOfDay = new Date(now);
+            startOfDay.setHours(0, 0, 0, 0);
+            const target = parseTime(taskTime);
+            
+            if (target <= now) return 100;
+            
+            const totalDayMs = 24 * 60 * 60 * 1000;
+            const elapsedMs = now - startOfDay;
+            const targetMs = target - startOfDay;
+            
+            return Math.min((elapsedMs / targetMs) * 100, 100);
+        }
+
+        function getDynamicColor(taskTime) {
+            const now = new Date();
+            const target = parseTime(taskTime);
+            const diffMs = target - now;
+            
+            const thirtyMinutes = 30 * 60 * 1000;
+            const twoHours = 2 * 60 * 60 * 1000;
+            
+            if (diffMs <= 0) {
+                return '#42ff84'; // Green for active tasks
+            } else if (diffMs <= thirtyMinutes) {
+                return '#ff4242'; // Red for urgent tasks
+            } else if (diffMs <= twoHours) {
+                const factor = 1 - (diffMs / twoHours);
+                return `rgb(${Math.round(66 + (255 - 66) * factor)}, ${Math.round(255 - 75 * factor)}, ${Math.round(132 - 66 * factor)})`;
+            } else {
+                return '#42ff84'; // Default green
+            }
+        }
+
+        function markTaskCompleted(taskTime) {
+            completedTasks.add(taskTime);
+            localStorage.setItem('completedTasks', JSON.stringify([...completedTasks]));
+            showNotification('Task completed! 🎉');
+        }
+
+        function loadCompletedTasks() {
+            const saved = localStorage.getItem('completedTasks');
+            if (saved) {
+                completedTasks = new Set(JSON.parse(saved));
+            }
+        }
+
+        function resetDailyTasks() {
+            const today = new Date().toDateString();
+            const lastResetDate = localStorage.getItem('lastResetDate');
+            
+            if (lastResetDate !== today) {
+                completedTasks.clear();
+                localStorage.setItem('completedTasks', JSON.stringify([]));
+                localStorage.setItem('lastResetDate', today);
+            }
+        }
+
+        function clearAllCompleted() {
+            completedTasks.clear();
+            localStorage.setItem('completedTasks', JSON.stringify([]));
+            updateCountdowns();
+            showNotification('All completed tasks cleared! 🔄');
+        }
+
+        function resetAllTasks() {
+            completedTasks.clear();
+            localStorage.setItem('completedTasks', JSON.stringify([]));
+            updateCountdowns();
+            showNotification('All tasks reset! 🔄');
+        }
+
+        function updateStats() {
+            const totalTasks = dailyTasks.length;
+            const completedCount = completedTasks.size;
+            const activeCount = dailyTasks.filter(task => getTaskStatus(task.time) === 'active').length;
+            const urgentCount = dailyTasks.filter(task => getTaskStatus(task.time) === 'urgent').length;
+            
+            const statsContainer = document.getElementById('stats');
+            statsContainer.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-number">${completedCount}</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">${activeCount}</div>
+                    <div class="stat-label">Active</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">${urgentCount}</div>
+                    <div class="stat-label">Urgent</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">${totalTasks - completedCount}</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+            `;
+        }
+
+        function createTaskItem(task, index) {
+            const timeUntil = getTimeUntil(task.time);
+            const status = getTaskStatus(task.time);
+            const progress = getProgressPercentage(task.time);
+            const dynamicColor = getDynamicColor(task.time);
+            
+            let statusClass = '';
+            let statusText = '';
+            
+            switch(status) {
+                case 'upcoming':
+                    statusClass = 'status-upcoming';
+                    statusText = 'Upcoming';
+                    break;
+                case 'urgent':
+                    statusClass = 'status-urgent';
+                    statusText = 'Urgent';
+                    break;
+                case 'active':
+                    statusClass = 'status-active';
+                    statusText = 'Active Now';
+                    break;
+                case 'completed':
+                    statusClass = 'status-completed';
+                    statusText = 'Completed';
+                    break;
+            }
+            
+            const isCompleted = status === 'completed';
+            const isActive = status === 'active';
+            const isUrgent = status === 'urgent';
+            const showClickHint = (isActive || isUrgent) && !isCompleted;
+            
+            return `
+                <div class="task-item loading ${isCompleted ? 'greyed-out' : ''} ${isActive ? 'active' : ''} ${isUrgent ? 'urgent' : ''}" 
+                     data-task-time="${task.time}" 
+                     onclick="handleTaskClick('${task.time}')"
+                     onkeypress="handleKeyPress(event, '${task.time}')"
+                     role="button"
+                     aria-label="${task.name} at ${task.time}">
+                    <div class="checkmark">✓</div>
+                    <div class="task-info">
+                        <h3 class="task-name">${task.name}</h3>
+                        <span class="task-time">${task.time}</span>
+                    </div>
+                    <div class="task-countdown">
+                        <div class="countdown-timer" id="countdown-${task.time.replace(':', '')}" 
+                             style="color: ${isCompleted ? '#808080' : dynamicColor}; text-shadow: ${isCompleted ? 'none' : `0 0 20px ${dynamicColor}50`};">
+                            ${formatCountdown(timeUntil.hours, timeUntil.minutes, timeUntil.seconds)}
+                        </div>
+                        <div class="countdown-label">${status === 'completed' ? 'Completed' : 'Time Remaining'}</div>
+                        <div class="status-badge ${statusClass}">${statusText}</div>
+                        ${showClickHint ? '<div class="click-hint">Click to mark complete</div>' : ''}
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleTaskClick(taskTime) {
+            const status = getTaskStatus(taskTime);
+            
+            if (status === 'active' || status === 'urgent') {
+                markTaskCompleted(taskTime);
+                updateCountdowns();
+                updateStats();
+            }
+        }
+
+        function handleKeyPress(event, taskTime) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                handleTaskClick(taskTime);
+            }
+        }
+
+        function updateCountdowns() {
+            dailyTasks.forEach(task => {
+                const timeUntil = getTimeUntil(task.time);
+                const countdownElement = document.getElementById(`countdown-${task.time.replace(':', '')}`);
+                const taskItem = document.querySelector(`[data-task-time="${task.time}"]`);
+                
+                if (countdownElement && taskItem) {
+                    const status = getTaskStatus(task.time);
+                    const progress = getProgressPercentage(task.time);
+                    const dynamicColor = getDynamicColor(task.time);
+                    const isCompleted = status === 'completed';
+                    const isActive = status === 'active';
+                    const isUrgent = status === 'urgent';
+                    
+                    countdownElement.textContent = formatCountdown(timeUntil.hours, timeUntil.minutes, timeUntil.seconds);
+                  // Update dynamic color
+                   if (!isCompleted) {
+                       countdownElement.style.color = dynamicColor;
+                       countdownElement.style.textShadow = `0 0 20px ${dynamicColor}50`;
+                   } else {
+                       countdownElement.style.color = '#808080';
+                       countdownElement.style.textShadow = 'none';
+                   }
+                   
+                   // Update classes
+                   taskItem.classList.remove('greyed-out', 'active', 'urgent');
+                   if (isCompleted) {
+                       taskItem.classList.add('greyed-out');
+                   } else if (isActive) {
+                       taskItem.classList.add('active');
+                   } else if (isUrgent) {
+                       taskItem.classList.add('urgent');
+                   }
+                   
+                   // Update status badge
+                   const statusBadge = taskItem.querySelector('.status-badge');
+                   statusBadge.className = 'status-badge';
+                   
+                   switch(status) {
+                       case 'upcoming':
+                           statusBadge.classList.add('status-upcoming');
+                           statusBadge.textContent = 'Upcoming';
+                           break;
+                       case 'urgent':
+                           statusBadge.classList.add('status-urgent');
+                           statusBadge.textContent = 'Urgent';
+                           break;
+                       case 'active':
+                           statusBadge.classList.add('status-active');
+                           statusBadge.textContent = 'Active Now';
+                           break;
+                       case 'completed':
+                           statusBadge.classList.add('status-completed');
+                           statusBadge.textContent = 'Completed';
+                           break;
+                   }
+                   
+                   // Update progress bar
+                   const progressFill = taskItem.querySelector('.progress-fill');
+                   progressFill.style.width = `${progress}%`;
+                   
+                   // Update countdown label
+                   const countdownLabel = taskItem.querySelector('.countdown-label');
+                   countdownLabel.textContent = status === 'completed' ? 'Completed' : 'Time Remaining';
+                   
+                   // Update click hint
+                   let clickHint = taskItem.querySelector('.click-hint');
+                   const showClickHint = (isActive || isUrgent) && !isCompleted;
+                   
+                   if (showClickHint) {
+                       if (!clickHint) {
+                           clickHint = document.createElement('div');
+                           clickHint.className = 'click-hint';
+                           clickHint.textContent = 'Click to mark complete';
+                           taskItem.querySelector('.task-countdown').appendChild(clickHint);
+                       }
+                   } else if (clickHint) {
+                       clickHint.remove();
+                   }
+                   
+                   // Update aria-label for accessibility
+                   const timeRemaining = formatCountdown(timeUntil.hours, timeUntil.minutes, timeUntil.seconds);
+                   taskItem.setAttribute('aria-label', `${task.name} at ${task.time}, ${timeRemaining} remaining, status: ${status}`);
+               }
+           });
+       }
+
+       function sortTasksByTime(tasks) {
+           return tasks.sort((a, b) => {
+               const timeA = parseTime(a.time);
+               const timeB = parseTime(b.time);
+               
+               // If both times are in the future or both in the past, sort normally
+               const now = new Date();
+               const aInFuture = timeA > now;
+               const bInFuture = timeB > now;
+               
+               if (aInFuture === bInFuture) {
+                   return timeA - timeB;
+               }
+               
+               // Put future tasks first
+               return aInFuture ? -1 : 1;
+           });
+       }
+
+       function initializeApp() {
+           // Load saved state
+           loadCompletedTasks();
+           resetDailyTasks();
+           
+           const taskList = document.getElementById('taskList');
+           
+           // Sort tasks by time (future tasks first)
+           const sortedTasks = sortTasksByTime([...dailyTasks]);
+           
+           // Generate task items
+           taskList.innerHTML = sortedTasks.map((task, index) => createTaskItem(task, index)).join('');
+           
+           // Initialize stats
+           updateStats();
+           
+           // Start timers
+           updateCurrentTime();
+           updateCountdowns();
+           
+           // Update every second
+           setInterval(() => {
+               updateCurrentTime();
+               updateCountdowns();
+               updateStats();
+           }, 1000);
+           
+           // Add keyboard navigation
+           document.addEventListener('keydown', (e) => {
+               if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                   e.preventDefault();
+                   const taskItems = document.querySelectorAll('.task-item');
+                   const currentIndex = Array.from(taskItems).findIndex(item => item === document.activeElement);
+                   
+                   let nextIndex;
+                   if (e.key === 'ArrowDown') {
+                       nextIndex = currentIndex < taskItems.length - 1 ? currentIndex + 1 : 0;
+                   } else {
+                       nextIndex = currentIndex > 0 ? currentIndex - 1 : taskItems.length - 1;
+                   }
+                   
+                   if (nextIndex >= 0 && nextIndex < taskItems.length) {
+                       taskItems[nextIndex].focus();
+                   }
+               }
+           });
+       }
+
+       // Add service worker for offline functionality (optional)
+       if ('serviceWorker' in navigator) {
+           window.addEventListener('load', () => {
+               navigator.serviceWorker.register('/sw.js').catch(() => {
+                   // Service worker registration failed, but app still works
+               });
+           });
+       }
+
+       // Initialize the app when page loads
+       document.addEventListener('DOMContentLoaded', initializeApp);
+       
+       // Handle visibility change to update when tab becomes active
+       document.addEventListener('visibilitychange', () => {
+           if (!document.hidden) {
+               resetDailyTasks();
+               updateCountdowns();
+               updateStats();
+           }
+       });
+   </script>
+</body>
+</html>
